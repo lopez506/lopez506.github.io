@@ -451,22 +451,16 @@
     return ok;
   }
 
-  var enviando = false;
   function onEnviar(e) {
-    if (enviando) { return; }              // clic programático: deja que el enlace abra WhatsApp
-    e.preventDefault();
     leerCampos(); guardar();
-    if (!estado.items.length || !validar()) { return; }
-    actualizarEnlace();
-    var enlace = $('#enviar'), talon = $('#talon');
-    var abrir = function () { enviando = true; enlace.click(); enviando = false; };
-    if (reduceMov.matches) { abrir(); return; }
-    talon.classList.add('arrancando');      // la comanda se arranca por el borde perforado
+    // Sin platos o sin nombre: no se abre nada. Con todo en orden, el clic normal del enlace abre WhatsApp.
+    if (!estado.items.length || !validar()) { e.preventDefault(); return; }
+    actualizarEnlace();                     // el href queda listo antes de que el navegador siga el enlace
+    if (reduceMov.matches) { return; }
+    var talon = $('#talon');
+    talon.classList.add('arrancando');      // la comanda se arranca por el borde perforado, en paralelo
     anunciar('Abriendo WhatsApp con su pedido.');
-    setTimeout(function () {
-      abrir();
-      setTimeout(function () { talon.classList.remove('arrancando'); }, 600);
-    }, 460);
+    setTimeout(function () { talon.classList.remove('arrancando'); }, 1000);
   }
 
   /* ------------------------------------------------------------------
